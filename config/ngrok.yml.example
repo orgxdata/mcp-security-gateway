@@ -1,0 +1,19 @@
+# OIS PLATFORM v0.2.3-patch2 — Hardened ngrok v3 Configuration Template
+# Keep your real authtoken in %LOCALAPPDATA%\ngrok\ngrok.yml (NEVER commit it here).
+version: "2"
+
+# CRITICAL SECURITY CONTROL (Patch 2, Item 10):
+# Disable the local ngrok inspection web UI (127.0.0.1:4040) so OAuth client
+# secrets, Bearer tokens, authorization codes, and owner passcodes are NEVER
+# retained or replayable in ngrok's local request inspector.
+web_addr: false
+
+tunnels:
+  ois_mcp_remote_dev:
+    proto: http
+    addr: 127.0.0.1:8080
+    inspect: false
+    # Optional: pin your free static ngrok domain if claimed:
+    # domain: your-static-domain.ngrok-free.app
+    # Preserve the public Host header so OIS MCP Host validation sees the public domain:
+    host_header: preserve

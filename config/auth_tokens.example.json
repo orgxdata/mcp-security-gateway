@@ -1,0 +1,14 @@
+{
+  "_comment": "Store ONLY SHA-256 hex digests of Bearer tokens, never plaintext.",
+  "tokens": [
+    {
+      "caller_id": "owner_gemini_cli",
+      "token_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "permissions": [
+        "ois:read",
+        "ois:plan",
+        "ois:data"
+      ]
+    }
+  ]
+}

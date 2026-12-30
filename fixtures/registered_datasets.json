@@ -1,0 +1,35 @@
+{
+  "DS-EXP-C": {
+    "path": "fixtures/exp_c_dka_reconciliation_input.csv",
+    "id_column": "org_id",
+    "required_columns": [
+      "org_id",
+      "org_name",
+      "city",
+      "status"
+    ],
+    "dedup_column": "org_name"
+  },
+  "DS-1500": {
+    "path": "fixtures/synthetic_1500_records.csv",
+    "id_column": "record_id",
+    "required_columns": [
+      "record_id",
+      "org_name",
+      "city",
+      "status"
+    ],
+    "dedup_column": "org_name"
+  },
+  "DS-EXP-E": {
+    "path": "fixtures/exp_e_customer_research_input.csv",
+    "id_column": "segment_id",
+    "required_columns": [
+      "segment_id",
+      "segment_name",
+      "primary_need",
+      "status"
+    ],
+    "dedup_column": "segment_name"
+  }
+}

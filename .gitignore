@@ -1,0 +1,42 @@
+# Python bytecode and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+*.egg-info/
+dist/
+build/
+
+# Test & linter caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local secrets & environment configs (keep *.example templates tracked)
+.env
+.env.*
+*.env
+!config/*.example
+!config/*.example.*
+config/auth_tokens.json
+config/ngrok.yml
+config/gemini_cli_settings.json
+
+# Runtime workspaces, audit logs & backup snapshots
+isolated_workspaces/
+evidence/
+*.jsonl
+*.log
+.patch_backup/
+v0.2.3_before_patch*/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "permanent_id",
+    "placement_code",
+    "title",
+    "version",
+    "ois_operations",
+    "authority_tier",
+    "depends_on",
+    "co_activates",
+    "conflicts_with"
+  ],
+  "properties": {
+    "permanent_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "placement_code": {
+      "type": "string",
+      "minLength": 2
+    },
+    "title": {
+      "type": "string",
+      "minLength": 2
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ois_operations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "authority_tier": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "co_activates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "conflicts_with": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "descriptive_links": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "intellectual_disagreements": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "activation_concepts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_validators": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

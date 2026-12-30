@@ -1,0 +1,12 @@
+{
+  "caller_id": "local_mcp_harness",
+  "permissions": [
+    "ois:read",
+    "ois:compile",
+    "ois:plan",
+    "ois:submit",
+    "ois:validate",
+    "ois:data"
+  ],
+  "auth_source": "trusted_host_config_file"
+}

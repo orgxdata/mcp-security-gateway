@@ -1,0 +1,8 @@
+org_id,org_name,city,status
+ORG-101,Sonoran Health Clinic,Tucson,ACTIVE
+ORG-101,Sonoran Behavioral Health,Tucson,SUSPENDED
+ORG-102,Desert Care Partners,Phoenix,ACTIVE
+ORG-102,Desert Care Partners,Phoenix,ACTIVE
+ORG-103,Canyon Wellness Center,Mesa,
+,Unnamed Mobile Clinic,Flagstaff,ACTIVE
+ORG-104,Pima Community Health,Tucson,ACTIVE

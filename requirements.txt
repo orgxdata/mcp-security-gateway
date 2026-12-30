@@ -1,0 +1,9 @@
+# OIS PLATFORM MCP Server v0.2.3-remote-dev — Pinned Compatible Dependencies
+# Verified compatible ranges with Python 3.11.9 and Official MCP SDK v2.3.0 (pip check clean).
+mcp>=2.3.0,<3.0.0
+jsonschema>=4.23.0,<5.0.0
+pypdf>=6.0.0,<7.0.0
+starlette>=0.26.1,<1.0.0
+uvicorn>=0.17.6,<1.0.0
+httpx>=0.23.3,<1.0.0
+python-multipart>=0.0.9,<1.0.0

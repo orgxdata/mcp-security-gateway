@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/dka_module.schema.json",
+  "title": "DKA Demo Module Frontmatter Schema",
+  "type": "object",
+  "required": [
+    "permanent_id",
+    "placement_code",
+    "title",
+    "version",
+    "ois_operations",
+    "authority_tier",
+    "modes",
+    "mediums",
+    "activation_concepts",
+    "depends_on",
+    "co_activates",
+    "conflicts_with",
+    "taxonomy_capability_ids",
+    "required_inputs",
+    "required_outputs",
+    "validator_refs",
+    "source_bindings"
+  ],
+  "properties": {
+    "permanent_id": {
+      "type": "string",
+      "pattern": "^DKA-MOD-[0-9]{3}$"
+    },
+    "placement_code": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "ois_operations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority_tier": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "modes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mediums": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "activation_concepts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "co_activates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "conflicts_with": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "taxonomy_capability_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_inputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validator_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_bindings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

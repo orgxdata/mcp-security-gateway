@@ -1,0 +1,973 @@
+{
+  "schema_version": "0.2.1-candidate",
+  "protocol_versions_supported": [
+    "2026-07-28",
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05"
+  ],
+  "default_authorization": "DEFAULT_DENY",
+  "tools": [
+    {
+      "name": "list_capabilities",
+      "description": "List compact capability/module summaries without transmitting full instruction bodies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "architecture_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "capabilities",
+          "count",
+          "total_available",
+          "has_more"
+        ],
+        "properties": {
+          "capabilities": {
+            "type": "array"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "total_available": {
+            "type": "integer"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Compact discovery (~120 bytes/module) avoids loading full instruction bodies."
+    },
+    {
+      "name": "describe_capability",
+      "description": "Return bounded metadata, requirements, deliverable families, and short excerpt for one module.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "module_id"
+        ],
+        "properties": {
+          "module_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "module_id",
+          "architecture_id",
+          "title",
+          "authority_tier",
+          "version",
+          "summary_excerpt"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 8192,
+      "x-ois-token-note": "Progressive disclosure: fetches metadata for 1 module on demand."
+    },
+    {
+      "name": "compile_assignment",
+      "description": "Compile bounded multi-architecture instructions into an isolated execution_id with stage plan and resource URIs.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "operation",
+          "target_resource",
+          "objective",
+          "mode",
+          "required_deliverables",
+          "seed_modules"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "operation": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32
+          },
+          "target_resource": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128
+          },
+          "objective": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 2000
+          },
+          "mode": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "medium": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "required_deliverables": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "minItems": 1,
+            "maxItems": 25
+          },
+          "seed_modules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 64
+            },
+            "minItems": 1,
+            "maxItems": 25
+          },
+          "contract_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "pinned_modules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "request_id",
+          "status"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:compile",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 32768,
+      "x-ois-token-note": "Returns compact receipt, stable execution_id, stage plan, and scoped resource URIs."
+    },
+    {
+      "name": "get_compiled_instructions",
+      "description": "Retrieve bounded, paginated compiled instructions for an authorized execution_id.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id"
+        ],
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "offset_chars": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 8000
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "pack_sha256",
+          "offset_chars",
+          "returned_chars",
+          "total_chars",
+          "has_more",
+          "content"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Paginated retrieval prevents flooding client context with full packs."
+    },
+    {
+      "name": "get_execution_stage",
+      "description": "Retrieve stage-specific compiled instructions and module list for one stage of an execution.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "stage_id"
+        ],
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "stage_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "offset_chars": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 8000
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "stage_id",
+          "architecture_id",
+          "instruction_sha256",
+          "has_more",
+          "instructions"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Progressive stage-scoped retrieval transmits only the active stage's instructions."
+    },
+    {
+      "name": "create_execution_plan",
+      "description": "Generate and validate a machine-readable ExecutionPlan JSON for a bounded assignment.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "plan_id",
+          "objective",
+          "applicable_capabilities"
+        ],
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "objective": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1000
+          },
+          "applicable_capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "require_human_approval": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "plan",
+          "validation"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:plan",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Structured stage DAG avoids free-form prompt bloat."
+    },
+    {
+      "name": "get_deliverable_contract",
+      "description": "Retrieve a registered DeliverableContract specification by contract_id.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "contract_id"
+        ],
+        "properties": {
+          "contract_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "contract_id",
+          "deliverables"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Returns structured deliverable contract specification only."
+    },
+    {
+      "name": "submit_artifact",
+      "description": "Submit a candidate or corrected artifact into an authorized execution with append-only Pass 0/N preservation.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "filename",
+          "artifact_type",
+          "content"
+        ],
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "artifact_type": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "json",
+              "markdown",
+              "text"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60000
+          },
+          "pass_number": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "correction_note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "origin_label": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "artifact_id",
+          "filename",
+          "artifact_type",
+          "pass_number",
+          "sha256",
+          "size_bytes",
+          "snapshot_id",
+          "resource_uri"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:submit",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 8192,
+      "x-ois-token-note": "Returns compact artifact receipt & CAS hash without echoing submitted content."
+    },
+    {
+      "name": "get_artifact_manifest",
+      "description": "List all submitted artifacts, pass numbers, SHA-256 hashes, and lineage for an authorized execution.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id"
+        ],
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "artifact_count",
+          "artifacts"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Compact artifact inventory without transmitting artifact bodies."
+    },
+    {
+      "name": "get_artifact_content",
+      "description": "Retrieve bounded, paginated content of a specific artifact by execution_id and artifact_id.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "artifact_id"
+        ],
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "artifact_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "offset_chars": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 8000
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "artifact_id",
+          "filename",
+          "sha256",
+          "total_chars",
+          "has_more",
+          "content"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Bounded retrieval of a single scoped artifact."
+    },
+    {
+      "name": "validate_artifact",
+      "description": "Execute a registered deterministic validator against a scoped artifact inside an authorized execution.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "validator_id",
+          "artifact_id"
+        ],
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "validator_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64
+          },
+          "artifact_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "config": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "validation_id",
+          "validator_id",
+          "artifact_id",
+          "artifact_sha256",
+          "status",
+          "valid",
+          "failures"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:validate",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Offloads deterministic checks outside the AI model context."
+    },
+    {
+      "name": "get_validation_results",
+      "description": "Fetch previously recorded validation results scoped to an authorized execution.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "validation_id"
+        ],
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "validation_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "validation_id",
+          "result"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Reference-based lookup avoids re-running validators."
+    },
+    {
+      "name": "check_completion",
+      "description": "Evaluate a registered DeliverableContract against the current artifacts of an authorized execution.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "contract_id"
+        ],
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "contract_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "contract_id",
+          "overall_status",
+          "unconditional_complete",
+          "defects_by_category",
+          "failures"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:validate",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 24576,
+      "x-ois-token-note": "Returns structured defect taxonomy without dumping full deliverable files."
+    },
+    {
+      "name": "get_execution_receipt",
+      "description": "Retrieve durable execution receipt, artifact lineage, and validation summary for an execution_id.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id"
+        ],
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "execution_id",
+          "receipt",
+          "artifact_count",
+          "validation_count"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 24576,
+      "x-ois-token-note": "Compact secret-scrubbed audit receipt and lineage summary."
+    },
+    {
+      "name": "process_dataset",
+      "description": "Process a registered dataset externally with full duplicate-ID and identity-conflict preservation.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "dataset_id"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "max_exceptions": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "dataset_sha256",
+          "total_rows_processed_externally",
+          "multiplicity_preserved",
+          "identity_conflict_count",
+          "has_identity_conflicts"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:data",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Processes full dataset externally and returns only compact statistical & conflict summary."
+    },
+    {
+      "name": "get_data_summary",
+      "description": "Retrieve the compact statistical and identity-conflict summary for a processed dataset_id.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "dataset_id"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "total_rows_processed_externally",
+          "identity_conflict_count",
+          "multiplicity_preserved"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Returns compact summary only without transmitting raw rows."
+    },
+    {
+      "name": "get_data_exceptions",
+      "description": "Retrieve a bounded, paginated slice of dataset exceptions and identity conflicts.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "dataset_id"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "exception_type": {
+            "type": "string",
+            "enum": [
+              "FIELD_OR_ID_DEFECT",
+              "EXACT_DUPLICATE_IDENTIFIER",
+              "IDENTITY_CONFLICT"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "total_matching_exceptions",
+          "offset",
+          "limit",
+          "returned_count",
+          "has_more",
+          "exceptions"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Paginated exception inspection without pulling full dataset."
+    },
+    {
+      "name": "get_record_details",
+      "description": "Retrieve all preserved observations (with multiplicity, differing fields, and provenance) for specific record IDs.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "record_ids"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "max_observations_per_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "requested_ids",
+          "found_id_count",
+          "multiplicity_preserved",
+          "records"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-input-bytes": 65536,
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Progressive disclosure for individual records; preserves all conflicting observations."
+    }
+  ],
+  "resource_templates": [
+    {
+      "uriTemplate": "ois://capabilities/{module_id}",
+      "name": "Capability Module Metadata",
+      "description": "Bounded metadata and summary for one professional capability module.",
+      "mimeType": "application/json"
+    },
+    {
+      "uriTemplate": "ois://executions/{execution_id}/instructions",
+      "name": "Compiled Execution Instructions",
+      "description": "Bounded compiled instruction pack for an authorized execution.",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uriTemplate": "ois://executions/{execution_id}/stages/{stage_id}",
+      "name": "Execution Stage Instructions",
+      "description": "Stage-specific compiled instructions for an authorized execution.",
+      "mimeType": "application/json"
+    },
+    {
+      "uriTemplate": "ois://executions/{execution_id}/artifacts/{artifact_id}",
+      "name": "Scoped Execution Artifact",
+      "description": "Bounded content of a submitted execution artifact.",
+      "mimeType": "text/plain"
+    },
+    {
+      "uriTemplate": "ois://executions/{execution_id}/receipt",
+      "name": "Execution Receipt",
+      "description": "Durable execution receipt and artifact lineage summary.",
+      "mimeType": "application/json"
+    }
+  ]
+}

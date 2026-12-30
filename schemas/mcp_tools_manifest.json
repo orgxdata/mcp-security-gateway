@@ -1,0 +1,356 @@
+{
+  "tools": [
+    {
+      "name": "list_capabilities",
+      "description": "List compact capability/module summaries without transmitting full instruction bodies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "architecture_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "capabilities",
+          "count"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Compact discovery (~40-60 bytes/module) avoids loading full bodies."
+    },
+    {
+      "name": "describe_capability",
+      "description": "Return detailed metadata and bounded summary for one capability module by permanent_id.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "module_id"
+        ],
+        "properties": {
+          "module_id": {
+            "type": "string",
+            "minLength": 3
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "module_id",
+          "title",
+          "authority_tier"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-response-bytes": 8192,
+      "x-ois-token-note": "Progressive disclosure: fetches 1 module on demand."
+    },
+    {
+      "name": "compile_assignment",
+      "description": "Compile bounded multi-architecture instructions and execution stages for an authorized request.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "actor_id",
+          "operation",
+          "target_resource",
+          "objective",
+          "mode",
+          "required_deliverables",
+          "seed_modules"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string"
+          },
+          "actor_id": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "target_resource": {
+            "type": "string"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "required_deliverables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "seed_modules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "status"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:compile",
+      "x-ois-max-response-bytes": 32768,
+      "x-ois-token-note": "Returns compact receipt + stage plan; full pack stored by reference on disk."
+    },
+    {
+      "name": "create_execution_plan",
+      "description": "Generate and validate a machine-readable ExecutionPlan JSON for a bounded assignment.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "plan_id",
+          "objective",
+          "applicable_capabilities"
+        ],
+        "properties": {
+          "plan_id": {
+            "type": "string"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "applicable_capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "require_human_approval": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "plan",
+          "validation"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:plan",
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Structured stage DAG avoids free-form prompt bloat."
+    },
+    {
+      "name": "get_deliverable_contract",
+      "description": "Retrieve a registered DeliverableContract specification by contract_id.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "contract_id"
+        ],
+        "properties": {
+          "contract_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "contract_id",
+          "deliverables"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Returns structured contract only."
+    },
+    {
+      "name": "validate_artifact",
+      "description": "Execute a registered deterministic validator against an artifact inside the workspace.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "validator_id",
+          "artifact_relpath",
+          "artifact_type"
+        ],
+        "properties": {
+          "validator_id": {
+            "type": "string"
+          },
+          "artifact_relpath": {
+            "type": "string"
+          },
+          "artifact_type": {
+            "type": "string"
+          },
+          "config": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "validation_id",
+          "status",
+          "valid"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:validate",
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Offloads deterministic checks outside the AI model context."
+    },
+    {
+      "name": "get_validation_results",
+      "description": "Fetch previously recorded validation results by validation_id.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "validation_id"
+        ],
+        "properties": {
+          "validation_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "validation_id",
+          "result"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Reference-based lookup avoids re-running validators."
+    },
+    {
+      "name": "check_completion",
+      "description": "Evaluate a DeliverableContract against workspace artifacts using the CompletionEngine.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "contract_id",
+          "output_subdir"
+        ],
+        "properties": {
+          "contract_id": {
+            "type": "string"
+          },
+          "output_subdir": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "contract_id",
+          "overall_status",
+          "unconditional_complete"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:validate",
+      "x-ois-max-response-bytes": 24576,
+      "x-ois-token-note": "Returns structured defect taxonomy without dumping full files."
+    },
+    {
+      "name": "get_execution_receipt",
+      "description": "Retrieve a stored execution receipt by request_id.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "request_id"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "receipt"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "x-ois-permission": "ois:read",
+      "x-ois-max-response-bytes": 16384,
+      "x-ois-token-note": "Compact audit receipt only."
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "plan_id",
+    "objective",
+    "applicable_capabilities",
+    "stages",
+    "completion_conditions",
+    "correction_limit"
+  ],
+  "properties": {
+    "plan_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 5
+    },
+    "inputs": {
+      "type": "array"
+    },
+    "applicable_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_knowledge": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "stage_id",
+          "name",
+          "kind",
+          "execution_pattern"
+        ],
+        "properties": {
+          "stage_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "COMPUTATIONAL",
+              "AI_ASSISTED",
+              "HUMAN_REQUIRED",
+              "VALIDATION"
+            ]
+          },
+          "execution_pattern": {
+            "enum": [
+              "SEQUENTIAL",
+              "PARALLEL",
+              "CONDITIONAL",
+              "ITERATIVE"
+            ]
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "authority_requirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validation_requirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "error_handling": {
+      "type": "object"
+    },
+    "correction_limit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "completion_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    }
+  }
+}

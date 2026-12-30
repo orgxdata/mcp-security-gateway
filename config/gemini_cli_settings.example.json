@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "ois-platform-dev": {
+      "httpUrl": "https://YOUR-STATIC-DOMAIN.ngrok-free.app/mcp",
+      "headers": {
+        "Authorization": "Bearer ${OIS_MCP_AUTH_TOKEN}",
+        "ngrok-skip-browser-warning": "true"
+      }
+    }
+  }
+}

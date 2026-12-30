@@ -1,0 +1,29 @@
+{
+    "generated_at":  "2026-12-30T01:49:25Z",
+    "notice":  "Synthetic open-source demonstration capability modules created for the public Hardened MCP Server release. Proprietary domain modules and datasets were excluded.",
+    "sources":  {
+                    "demo_cka":  {
+                                     "origin":  "synthetic_public_demo",
+                                     "module_count":  4,
+                                     "files":  {
+                                                   "CKA-P001_demo_specification_template.md":  "801f22596329d4cb37a47bcdf5f25e5f7f6d5dcb0f89913201e4cb7101b7fcb5",
+                                                   "CKA-0810_demo_accessible_contrast.md":  "9fc6a1ae361a9919a3352cacc6dcd425f48cc6f64a9fbce9b5b9dac063614b14",
+                                                   "CKA-0241_demo_layout_guidelines.md":  "1f18c0393395a83073b4dddd43794e495c5812538c84c161710a4b78230fa067",
+                                                   "CKA-0841_demo_evidence_grounding.md":  "2c2b6c04c4e1dfd9ab18cca19947a4fc2abc82a108b642c01673044813c09f08"
+                                               }
+                                 },
+                    "demo_dka":  {
+                                     "origin":  "synthetic_public_demo",
+                                     "module_count":  4,
+                                     "files":  {
+                                                   "DKA-MOD-002_demo_schema_validation.md":  "a9036fa8803288cff3e1a708b7873e760ffb71c97f8ddb35dbcc9a8d9c9a8cf2",
+                                                   "DKA-MOD-004_demo_data_quality_checks.md":  "fdad138cb3cf5f2da4da4e7782c96029aed6f23ad0ae4d8025d12c509e4658fb",
+                                                   "DKA-MOD-001_demo_source_catalog.md":  "2617874545532c7adac08bc1480d7c6760c661ee2f6bb509fb10cb20dbaf4fae",
+                                                   "DKA-MOD-003_demo_record_deduplication.md":  "e94ae2a449aecab6763a32864c592b2d065e28fe9b22f737be89a3f413ff5101"
+                                               },
+                                     "schema_file":  {
+                                                         "dka_module.schema.json":  "c3460e2cd6c8ab12e025f3c16206bf5443534b05d5d4f0f1a99b4ec015cacfae"
+                                                     }
+                                 }
+                }
+}

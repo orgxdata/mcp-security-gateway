@@ -1,0 +1,7 @@
+{
+  "caller_id": "readonly_harness",
+  "permissions": [
+    "ois:read"
+  ],
+  "auth_source": "trusted_host_config_file"
+}
